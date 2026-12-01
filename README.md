@@ -4,13 +4,24 @@
 
 # Granola Switcher
 
-Fast local account switching for the [Granola](https://www.granola.ai) Mac app.
+**Deprecated.** Granola for Mac now supports multiple accounts. Use its built-in account switcher. [v0.2.2](https://github.com/yanda/granola-switcher/releases/tag/v0.2.2) is the final release.
+
+## Move your accounts to Granola
+
+1. Open Granola with your current account. From here on, use Granola's own account switcher. The old CLI and Raycast switch commands replace the entire live Granola folder, including any accounts you add.
+2. Sign in to each additional account inside Granola. Switch between them in the app and check that your recent notes are visible in each.
+3. In Raycast settings, remove the Granola Switcher script directory from **Extensions → Script Commands**. If you used a shared script directory, remove only the switcher's commands.
+4. If you installed the CLI with Homebrew, run `brew uninstall granola-switcher`.
+
+Keep `~/Library/Application Support/Granola`, which Granola uses for its live data. Keep `~/Library/Application Support/granola-switcher` during migration too. It contains stored profiles, backups, and sign-in credentials. If notes are missing, preserve both folders before attempting recovery. If you configured custom paths, the same guidance applies to those folders.
+
+## Legacy usage and recovery
 
 Granola stores its signed-in account state in `~/Library/Application Support/Granola`. This utility captures that folder once per account, then switches accounts in about a second by quitting Granola, rotating the active profile directory with the target profile directory, and reopening Granola.
 
 > **Disclaimer**: This is an unofficial tool, not affiliated with or endorsed by Granola. Granola is a trademark of its owner. The switcher relocates Granola's local auth/session state on your own machine; use at your own risk. The switcher's data folder (`~/Library/Application Support/granola-switcher`) contains live login credentials for your captured accounts — never commit, sync, or share it.
 
-## Install
+### Install
 
 ```sh
 brew install yanda/tap/granola-switcher
@@ -18,7 +29,7 @@ brew install yanda/tap/granola-switcher
 
 Or from a source checkout: clone this repo and use `./bin/granola-switcher` anywhere the commands below say `granola-switcher`.
 
-## Setup
+### Setup
 
 Check your local paths first:
 
@@ -41,7 +52,7 @@ granola-switcher capture work --email you@work.example --label "Work" --provider
 
 If the current account is work, do those two capture commands in the opposite order.
 
-## Switch
+### Switch
 
 ```sh
 granola-switcher switch work
@@ -54,7 +65,7 @@ After a fast switch, `status` shows one profile as `live` and the other as `stor
 
 Granola has no working graceful-quit path (the AppleScript quit event is accepted but ignored, and SIGTERM only kills helper processes that the main process respawns), so the switcher sends the quit event, waits a short grace window, then force-quits.
 
-## Raycast
+### Raycast
 
 ```sh
 granola-switcher raycast-install
@@ -64,11 +75,11 @@ This writes script commands (`Granola: Work`, `Granola: Personal`, `Granola: Sel
 
 From a source checkout you can instead add this repo's `raycast/` folder directly as a Raycast script directory.
 
-## First run and permissions
+### First run and permissions
 
 The first time the switcher quits Granola from a given app, macOS shows an Automation permission prompt ("… wants to control Granola"). The permission is per calling app: your terminal and Raycast each prompt once. Allow it in **System Settings > Privacy & Security > Automation**. If the prompt is dismissed or denied, switching still works — the quit request is skipped and the switcher falls back to force-quitting, which is its normal path anyway. `granola-switcher doctor` reports automation status.
 
-## Backups and recovery
+### Backups and recovery
 
 If you switch with `--no-save`, the previous live state is kept at:
 
@@ -88,7 +99,7 @@ Re-captures and first-switch duplicates are archived under `backups/replaced-pro
 
 If a switch is ever interrupted mid-flight (crash, power loss), the next `switch` repairs the live folder automatically; `granola-switcher doctor --fix` does the same on demand.
 
-## Useful commands
+### Useful commands
 
 ```sh
 granola-switcher setup
