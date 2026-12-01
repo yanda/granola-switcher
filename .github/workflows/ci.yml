@@ -23,7 +23,7 @@ jobs:
   # setup-python has no darwin-arm64 build of 3.9, so verify the floor on
   # ubuntu; the suite mocks all process interactions and runs cross-platform.
   test-python-floor:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
